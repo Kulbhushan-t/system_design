@@ -1,0 +1,22 @@
+					AI SYSTEM DESIGN
+How normal system design is different from AI system design?
+1.	AI systems are probabilistic that is not deterministic. Anything can happen.
+2.	They are compute heavy. 
+3.	They are silently degradable.
+
+DUAL PLANE ARCHITECTURE: 
+1. Offline plane: data ingestion, feature embedding, model training, evaluation.
+2. Online plane: low latency retrieval, model inference, guardrails, observability.
+Major bounds for LLM: FLOPs, VRAM capacity, High Bandwidth Memory.
+
+Chapter 1 : Hardware Physics, Compute/Memory Math, Tokens, Precision & Inference Basics
+
+CPU: silicon area: 1. Control logic (branch predictors, out-of-order execution engines)
+		2. Cache
+GPU: No unpredictable operation simple mathematics performed million times. 
+	Tensor core: tensor core are specialized circuits which does matrix multiplication at a time, unlike CPU normal multiplication one at a time. 
+1 FLOPs = 10^12 operation per second
+VRAM= dedicated memory chips soldered next to GPU die called VRAM to store memory weights.
+HBM = in datacenters, when memory sticks are stored on top of each other its special case of VRAM. 
+
+

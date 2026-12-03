@@ -1,8 +1,8 @@
 					AI SYSTEM DESIGN
 How normal system design is different from AI system design?
-1.	AI systems are probabilistic that is not deterministic. Anything can happen.
-2.	They are compute heavy. 
-3.	They are silently degradable.
+	AI systems are probabilistic that is not deterministic. Anything can happen.
+	They are compute heavy. 
+	They are silently degradable.
 
 DUAL PLANE ARCHITECTURE: 
 1. Offline plane: data ingestion, feature embedding, model training, evaluation.
@@ -19,4 +19,95 @@ GPU: No unpredictable operation simple mathematics performed million times.
 VRAM= dedicated memory chips soldered next to GPU die called VRAM to store memory weights.
 HBM = in datacenters, when memory sticks are stored on top of each other its special case of VRAM. 
 
+Memory Bandwidth: It is a capacity of speed of transferring weights from Vram to tensor core’s local register in GPU through copper interconnect. Even if u have high GPU spec, it will still suck if Memory Bandwidth is low. 
+This process is more slow and energy expensive than actual calculations.
+Arithmetic Intensity: Total FLOPs executed/ Total Bytes fetched from VRAM
+Ridge point = peak compute / peak bandwidth = peak arithmetic Intensity
+•  Peak FP16 Tensor Compute: ≈989" TFLOP/s"  (989×10^12 operations/second)
+•  Peak HBM3 Memory Bandwidth: ≈3.35" TB/s"  (3.35×10^12 bytes/second)
+"Ridge Point"=(989×10^12 " FLOP/s" )/(3.35×10^12 " Bytes/s" )≈295" FLOPs / Byte" 
+If system is doing less than 295 FLOPs/Byte then, it means it is bounded my memory bandwidth, either increase that or fetch fewer bytes (it will not increase FLOPs, just FLOPs per byte). 
+If system is doing more than 295 FLOPs/Byte then that means it is compute bound. Increasing bandwidth will not do anything. 
+To increase the FLOPs we can use serving technique, that is called Batching, in which we use the same bytes fetched during one operation to perform other operations?
+
+Chapter 2 : Number Representation & Precision — FP32, FP16, BF16, INT8, FP8 & Quantisation Physics
+Neural weights are stored in floating values.
+"Value"=(-1)^"Sign" ×(1."Mantissa" )×2^"Exponent" 
+Sign = 1 bit
+Mantissa = precision of the number.
+Exponent = Range of the number. 
+If any calculation > value it will be denoted by inf / nan
+If any calculation< value, it will be denoted by 0
+
+Major floating point formats:
+Format
+8 bit = 1 Byte
+
+FP32 = 32bit = 4Byte
+
+
+
+FP16= 16bit= 2 Byte
+
+BF16 = 16bit = 2 byte
+
+
+
+
+
+
+
+
+
+
+
+
+	Sign
+
+
+1 bit
+
+
+
+
+1 bit
+
+1 bit	Mantissa
+
+
+8 bit
+
+
+
+
+5 bits
+
+8 bits	Exponent
+
+
+23 bits
+
+
+
+
+10 bits
+
+7 bits
+
+
+
+
+			
+For the same byte, BF16 is better than FP16 as it provides better accuracy for little sacrifice in range
+Quantization: Float takes space, Integer takes very less. So converting of floating weights into integer and putting them into specific discrete buckets using a scaling factor is called Quantization.
+W_"int8" ="round" (W_"float" /S), "where " S=max⁡(|W_"float"  |)/127
+This formula is converting into int8 so 2^8 = 256,so -128 to 127 number range. Instead of 127 we can place any scalar. Here we are converting into -128 = min(weights), and 127 = max of weights. 
+why it fails: suppose an outlier is there 127 in a weights containing values from -0.5 – 0.5. now because of the outlier all the weights will go into 0 bucket. 
+How to solve it : 1.calibration: check the max and min activation range at each layer after passing sample prompts in model. Choose the scaling factor based on that. 
+2. Group wise quantization: instead of using one scale factor, chop the weights into groups and have private scaling factor for each group, that way, an outlier will only disrupt one group. 
+
+
+If we want to increase accuracy after converting into int8 then:
+	Switch from int8 to FP8 (E4M3)
+	Keep the 99.9% of weights in int8 but keep the outlier in bf16. 
 
